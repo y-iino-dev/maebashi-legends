@@ -4,25 +4,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>前橋の伝説百話</title>
 <style>
-  :root { color-scheme: light; --ink:#252c26; --muted:#526058; --green:#294e3d; --paper:#faf8f0; --line:#dcdccf; }
+  :root { color-scheme: light; --ink:#252c26; --muted:#526058; --green:#294e3d; --paper:#faf8f0; --line:#dcdccf; font-family:"MS Gothic","ＭＳ ゴシック","Hiragino Kaku Gothic ProN",sans-serif; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 system-ui,sans-serif; }
-  header { background:#18382e; color:#fdf8e8; padding:clamp(40px,8vw,96px) 24px; border-bottom:6px solid #ae8048; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-size:16px; line-height:1.7; overflow-wrap:anywhere; }
+  header { background:#18382e; color:#fdf8e8; padding:clamp(32px,6vw,70px) 24px; border-bottom:6px solid #ae8048; }
   .wrap { max-width:1040px; margin:auto; }
-  h1,h2,h3 { font-family:"Yu Mincho","Hiragino Mincho ProN",serif; }
   h1 { font-size:clamp(2.25rem,7vw,4.5rem); line-height:1.22; margin:.18em 0; letter-spacing:.055em; }
   header p { margin:0; color:#e2eadd; }
+  nav { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:16px; }
+  nav a { color:inherit; }
   main { padding:30px 24px 48px; }
   a { color:var(--green); text-underline-offset:4px; }
-  .toolbar { display:flex; flex-wrap:wrap; gap:14px; align-items:end; margin:18px 0; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:18px 0; }
   label { display:grid; gap:4px; color:var(--muted); }
-  label:first-child { flex:1 1 260px; }
-  input,select { min-width:0; padding:9px 12px; border:1px solid #a6af9f; border-radius:4px; background:#fff; color:var(--ink); font:inherit; }
+  .toolbar > label:first-child { flex:1 1 250px; }
+  input,select,button,.action { min-width:0; min-height:44px; padding:7px 12px; border:1px solid #a6af9f; border-radius:4px; background:#fff; color:var(--ink); font:inherit; }
+  button,.action { cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; }
+  button[aria-pressed="true"],.primary { color:#fff; background:var(--green); border-color:var(--green); }
+  button:disabled { opacity:.55; cursor:default; }
+  :focus-visible { outline:3px solid #8d602b; outline-offset:3px; }
+  .check { display:flex; align-items:center; gap:8px; min-height:44px; }
+  .check input { min-height:0; inline-size:19px; block-size:19px; accent-color:var(--green); }
   #cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; }
   article { padding:18px 20px; background:#fffef8; border:1px solid var(--line); border-radius:4px; }
   article p { margin:0 0 10px; }
   article h3 { margin:5px 0 12px; font-size:1.27rem; line-height:1.45; }
   .meta { color:var(--muted); font-size:.86rem; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+  .tour { margin-block:32px; }
+  .tour-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:16px; }
+  .tour-panel { background:#fffef8; border:1px solid var(--line); border-radius:4px; padding:16px; }
+  .tour-panel h3 { margin:0 0 8px; }
+  .tour-panel p { margin:6px 0; }
+  .tour-panel ul,.tour-panel ol { margin:12px 0; padding-inline-start:23px; }
+  .tour-panel li { margin-block:10px; }
+  progress { display:block; inline-size:100%; accent-color:var(--green); }
+  [hidden] { display:none !important; }
   details { border-block-start:1px solid var(--line); padding:12px 0; }
   summary { cursor:pointer; color:var(--green); font-weight:600; }
   .research { margin-top:28px; }
@@ -31,16 +48,41 @@
   <p>広報まえばし連載「伝説とその付近」</p>
   <h1>前橋の伝説百話</h1>
   <p>1969年4月–1973年6月の紙面をたどる</p>
+  <nav aria-label="ページ内メニュー"><a href="#legends">伝説を探す</a><a href="#tour">訪問スタンプ</a><a href="#route-heading">ルート案内</a><a href="#sources">原典と調査状況</a></nav>
 </div></header>
 <main class="wrap">
-  <h2>伝説を探す</h2>
+  <h2 id="legends">伝説を探す</h2>
   <div class="toolbar">
     <label>キーワード<input id="query" type="search" placeholder="題名・地区・連載番号"></label>
     <label>掲載年<select id="year"><option value="">すべて</option></select></label>
+    <label>並べ替え<select id="sort"><option value="number">連載番号順</option><option value="area">地域名順</option><option value="date">掲載日が新しい順</option></select></label>
   </div>
+  <label class="check"><input id="places-only" type="checkbox">訪問先の所在地が分かる記事だけ表示</label>
+  <a id="route-shortcut" href="#route-heading" hidden></a>
   <p id="status" class="meta" role="status"></p>
   <div id="cards"></div>
-  <section class="research">
+  <section id="tour" class="tour" aria-labelledby="tour-heading">
+    <h2 id="tour-heading">スタンプとルート</h2>
+    <div class="tour-grid">
+      <section class="tour-panel" aria-labelledby="rally-heading">
+        <h3 id="rally-heading">訪問スタンプ</h3>
+        <p id="stamp-status" role="status"></p>
+        <progress id="stamp-progress" aria-label="訪問スタンプの進捗"></progress>
+        <p class="meta">スタンプは手動で記録し、このブラウザに保存します。</p>
+        <ul id="rally-places"></ul>
+      </section>
+      <section class="tour-panel" aria-labelledby="route-heading">
+        <h3 id="route-heading">経由地を選ぶ</h3>
+        <p class="meta">地点をルートに追加し、訪問順を調整できます。</p>
+        <ol id="route-stops"></ol>
+        <p id="route-status" role="status"></p>
+        <label>移動手段<select id="travel-mode"><option value="walking">徒歩</option><option value="driving">車</option><option value="bicycling">自転車</option></select></label>
+        <div class="actions"><a id="route-link" class="action primary" hidden>Google マップで経路を開く</a></div>
+      </section>
+    </div>
+    <p class="meta" id="storage-status" role="status" hidden>このブラウザでは訪問記録とルートを保存できません。</p>
+  </section>
+  <section id="sources" class="research">
     <h2>原典と調査状況</h2>
     <details><summary>未確認の連載番号</summary><p id="missing"></p></details>
     <details><summary>紙面に重複する番号</summary><ul id="duplicates"></ul></details>
@@ -55,6 +97,33 @@
   const { episodes, issues, missing, duplicates } = JSON.parse(document.querySelector('#archive-data').textContent);
   const query = document.querySelector('#query');
   const year = document.querySelector('#year');
+  const sort = document.querySelector('#sort');
+  const placesOnly = document.querySelector('#places-only');
+  const places = new Map(episodes.filter(e => e.current_address).map(e => [e.id, e]));
+  const collator = new Intl.Collator('ja');
+  const maxStops = 5;
+  const storageKey = 'maebashi-legends-tour-v1';
+  const storageStatus = document.querySelector('#storage-status');
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    storageStatus.hidden = false;
+  }
+  const knownPlaces = list => Array.isArray(list) ? [...new Set(list.filter(id => places.has(id)))] : [];
+  const stamps = new Set(knownPlaces(saved.stamps));
+  const route = knownPlaces(saved.route).slice(0, maxStops);
+  const mode = document.querySelector('#travel-mode');
+  if (['walking', 'driving', 'bicycling'].includes(saved.mode)) mode.value = saved.mode;
+
+  function saveTour() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ stamps: [...stamps], route, mode: mode.value }));
+    } catch {
+      storageStatus.hidden = false;
+    }
+  }
+
   const append = (parent, tag, content, className) => {
     const item = document.createElement(tag);
     item.textContent = content;
@@ -62,6 +131,119 @@
     parent.append(item);
     return item;
   };
+  const mapUrl = (action, params) => `https://www.google.com/maps/${action}/?${new URLSearchParams({ api: '1', ...params })}`;
+  const mapAddress = place => place.current_address.replace(/（[^）]+）$/, '');
+  function addMapActions(parent, place) {
+    const actions = append(parent, 'div', '', 'actions');
+    append(actions, 'a', 'Google マップ', 'action').href = mapUrl('search', { query: mapAddress(place) });
+    append(actions, 'a', 'ここへ行く', 'action').href = mapUrl('dir', { destination: mapAddress(place) });
+    const toggle = append(actions, 'button', 'ルートに追加');
+    toggle.type = 'button';
+    toggle.dataset.routePlace = place.id;
+    toggle.addEventListener('click', () => {
+      const index = route.indexOf(place.id);
+      if (index >= 0) route.splice(index, 1);
+      else if (route.length < maxStops) route.push(place.id);
+      saveTour();
+      renderRoute();
+    });
+  }
+
+  function updateStampStatus() {
+    const progress = document.querySelector('#stamp-progress');
+    progress.max = Math.max(1, places.size);
+    progress.value = stamps.size;
+    document.querySelector('#stamp-status').textContent = `${stamps.size} / ${places.size} 地点を訪問`;
+  }
+
+  function addRallyPlace(place) {
+    const item = append(document.querySelector('#rally-places'), 'li', '');
+    append(item, 'strong', place.title);
+    append(item, 'p', place.current_address, 'meta');
+    if (place.notes) append(item, 'p', place.notes, 'meta');
+    addMapActions(item, place);
+    const stamp = append(item.lastElementChild, 'button', '');
+    stamp.type = 'button';
+    function updateButton() {
+      const visited = stamps.has(place.id);
+      stamp.textContent = visited ? '訪問済み' : 'スタンプを押す';
+      stamp.setAttribute('aria-pressed', String(visited));
+      stamp.setAttribute('aria-label', `${place.title}の訪問スタンプ`);
+    }
+    stamp.addEventListener('click', () => {
+      if (stamps.has(place.id)) stamps.delete(place.id);
+      else stamps.add(place.id);
+      saveTour();
+      updateButton();
+      updateStampStatus();
+    });
+    updateButton();
+  }
+
+  function renderRoute() {
+    const list = document.querySelector('#route-stops');
+    const focused = list.contains(document.activeElement) ? document.activeElement.id : '';
+    list.replaceChildren();
+    route.forEach((id, index) => {
+      const place = places.get(id);
+      const item = append(list, 'li', place.title);
+      const actions = append(item, 'div', '', 'actions');
+      for (const [step, label] of [[-1, '上へ'], [1, '下へ']]) {
+        const button = append(actions, 'button', label);
+        button.type = 'button';
+        button.id = `route-${id}-${step < 0 ? 'up' : 'down'}`;
+        button.disabled = index + step < 0 || index + step >= route.length;
+        button.setAttribute('aria-label', `${place.title}を${label}移動`);
+        button.addEventListener('click', () => {
+          [route[index], route[index + step]] = [route[index + step], route[index]];
+          saveTour();
+          renderRoute();
+        });
+      }
+      const remove = append(actions, 'button', '外す');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `${place.title}をルートから外す`);
+      remove.addEventListener('click', () => {
+        route.splice(index, 1);
+        saveTour();
+        renderRoute();
+        (list.querySelector('button:not(:disabled)') || mode).focus();
+      });
+    });
+    if (focused) {
+      const button = document.getElementById(focused);
+      (button?.disabled ? button.parentElement.querySelector('button:not(:disabled)') : button)?.focus();
+    }
+
+    const link = document.querySelector('#route-link');
+    const shortcut = document.querySelector('#route-shortcut');
+    const status = document.querySelector('#route-status');
+    link.hidden = route.length === 0;
+    shortcut.hidden = route.length === 0;
+    shortcut.textContent = `ルートを見る（${route.length} 地点）`;
+    if (!route.length) {
+      link.removeAttribute('href');
+      status.textContent = '地点を追加すると経路を開けます。';
+    } else {
+      const addresses = route.map(id => mapAddress(places.get(id)));
+      const params = { destination: addresses.at(-1), travelmode: mode.value };
+      if (addresses.length > 1) params.origin = addresses[0];
+      if (addresses.length > 2) params.waypoints = addresses.slice(1, -1).join('|');
+      link.href = mapUrl('dir', params);
+      status.textContent = route.length === 1 ? '現在地から選んだ地点へ' : `${route.length} 地点を上から順に巡るルート`;
+      if (route.length === maxStops) status.textContent += '（上限5地点）';
+    }
+    updateRouteButtons();
+  }
+
+  function updateRouteButtons() {
+    for (const button of document.querySelectorAll('[data-route-place]')) {
+      const added = route.includes(button.dataset.routePlace);
+      button.textContent = added ? 'ルートから外す' : 'ルートに追加';
+      button.setAttribute('aria-pressed', String(added));
+      button.disabled = !added && route.length >= maxStops;
+    }
+  }
   for (const value of new Set(issues.map(issue => issue.date.slice(0, 4)))) {
     const option = append(year, 'option', `${value}年`);
     option.value = value;
@@ -79,8 +261,13 @@
   function render() {
     const term = query.value.trim().normalize('NFKC').toLowerCase();
     const displayed = episodes.filter(episode => episode.publication_date.startsWith(year.value) &&
+      (!placesOnly.checked || places.has(episode.id)) &&
       [episode.title, episode.area, episode.location_name, episode.summary, episode.category, episode.current_address,
         `第${episode.episode_number}話`].join(' ').normalize('NFKC').toLowerCase().includes(term));
+    if (sort.value === 'area') {
+      displayed.sort((a, b) => Number(!a.area) - Number(!b.area) || collator.compare(a.area || '', b.area || ''));
+    }
+    if (sort.value === 'date') displayed.sort((a, b) => b.publication_date.localeCompare(a.publication_date));
     document.querySelector('#status').textContent = `紙面掲載 ${episodes.length}件　・　確認番号 ${100 - missing.length}/100　・　${displayed.length}件表示`;
     const cards = document.querySelector('#cards');
     cards.replaceChildren();
@@ -102,11 +289,19 @@
       }
       if (e.notes) append(card, 'p', e.notes, 'meta');
       append(card, 'a', `原典PDF ${e.source_page}ページ`).href = `${e.source_url}#page=${e.source_page}`;
+      if (places.has(e.id)) addMapActions(card, e);
       cards.append(card);
     }
+    updateRouteButtons();
   }
   query.addEventListener('input', render);
   year.addEventListener('change', render);
+  sort.addEventListener('change', render);
+  placesOnly.addEventListener('change', render);
+  mode.addEventListener('change', () => { saveTour(); renderRoute(); });
+  for (const place of places.values()) addRallyPlace(place);
+  updateStampStatus();
+  renderRoute();
   render();
 </script>
 </html>
